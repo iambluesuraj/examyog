@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Random Letter Sounds</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Noto Sans Bengali", Arial, Helvetica, sans-serif;
+      }
+      main {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+      .slider {
+        display: flex;
+        flex-direction: column;
+        width: 240px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1 style="text-align: center" class="letters">Start Training</h1>
+      <div class="slider">
+        <label for="speed" id="speed-label"></label>
+        <input type="range" name="speed" id="speed" min="1" max="5" value="2" />
+      </div>
+      <div class="slider">
+        <label for="speed" id="length-label"></label>
+        <input
+          type="range"
+          name="length"
+          id="length"
+          min="10"
+          max="60"
+          value="10"
+        />
+      </div>
+      <button style="margin-top: 16px" class="btn" onclick="start()">
+        Start
+      </button>
+    </main>
+    <audio class="audio-player" src=""></audio>
+
+    <script>
+      const lettersEl = document.querySelector(".letters");
+      const btnEl = document.querySelector(".btn");
+      const lengthEl = document.querySelector("#length");
+      const speedEl = document.querySelector("#speed");
+      const speedLabelEl = document.querySelector("#speed-label");
+      const lengthLabelEl = document.querySelector("#length-label");
+
+      const audioPlayer = document.querySelector(".audio-player");
+
+      let speed = speedEl.value;
+      let length = lengthEl.value;
+      speedLabelEl.textContent = `New letter in every ${speed} seconds`;
+      lengthLabelEl.textContent = `${length} letters will be generated`;
+
+      lengthEl.addEventListener("change", () => {
+        length = lengthEl.value;
+        lengthLabelEl.textContent = `${length} letters will be generated`;
+      });
+      speedEl.addEventListener("change", () => {
+        speed = speedEl.value;
+        speedLabelEl.textContent = `New Letter in Every ${speed} seconds`;
+      });
+      let isPlaying = false;
+      const letters = [
+        // স্বরবর্ণ
+        { l: "অ", n: "101" },
+        { l: "আ", n: "102" },
+        { l: "ই", n: "103" },
+        { l: "ঈ", n: "104" },
+        { l: "উ", n: "105" },
+        { l: "ঊ", n: "106" },
+        { l: "ঋ", n: "107" },
+        { l: "এ", n: "108" },
+        { l: "ঐ", n: "109" },
+        { l: "ও", n: "110" },
+        { l: "ঔ", n: "111" },
+
+        // ব্যঞ্জনবর্ণ
+        { l: "ক", n: "201" },
+        { l: "খ", n: "202" },
+        { l: "গ", n: "203" },
+        { l: "ঘ", n: "204" },
+        { l: "ঙ", n: "205" },
+        { l: "চ", n: "206" },
+        { l: "ছ", n: "207" },
+        { l: "জ", n: "208" },
+        { l: "ঝ", n: "209" },
+        { l: "ঞ", n: "210" },
+        { l: "ট", n: "211" },
+        { l: "ঠ", n: "212" },
+        { l: "ড", n: "213" },
+        { l: "ঢ", n: "214" },
+        { l: "ণ", n: "215" },
+        { l: "ত", n: "216" },
+        { l: "থ", n: "217" },
+        { l: "দ", n: "218" },
+        { l: "ধ", n: "219" },
+        { l: "ন", n: "220" },
+        { l: "প", n: "221" },
+        { l: "ফ", n: "222" },
+        { l: "ব", n: "223" },
+        { l: "ভ", n: "224" },
+        { l: "ম", n: "225" },
+        { l: "য", n: "226" },
+        { l: "র", n: "227" },
+        { l: "ল", n: "228" },
+        { l: "হ", n: "229" },
+        { l: "শ", n: "231" },
+        { l: "ষ", n: "232" },
+        { l: "স", n: "233" },
+        { l: "ড়", n: "234" },
+        { l: "ঢ়", n: "235" },
+        { l: "য়", n: "236" },
+        { l: "ৎ", n: "237" },
+        { l: "ং", n: "238" },
+        { l: "ঃ", n: "239" },
+        { l: "ঁ", n: "240" },
+      ];
+
+      let checkList = [];
+      let intervalId;
+      let timeoutId;
+      function start() {
+        if (intervalId || timeoutId || checkList.length > 0) {
+          stopGame();
+          return;
+        }
+        playAudio();
+        btnEl.textContent = "Stop";
+        lettersEl.textContent = "...";
+        intervalId = setInterval(() => playAudio(), speed * 1000);
+        timeoutId = setTimeout(() => stopGame(), length * speed * 1000 + 50);
+      }
+      function stopGame() {
+        lettersEl.textContent = checkList.join(", ");
+        clearInterval(intervalId);
+        clearTimeout(timeoutId);
+        timeoutId = null;
+        intervalId = null;
+        checkList = [];
+        btnEl.textContent = "Start";
+      }
+
+      function playAudio() {
+        if (isPlaying) audioPlayer.pause();
+        isPlaying = true;
+        const item = letters[Math.floor(Math.random() * letters.length)];
+        audioPlayer.setAttribute("src", `./sounds/${item.n}.mp3`);
+        checkList.push(item.l);
+        audioPlayer.play();
+        isPlaying = false;
+      }
+    </script>
+  </body>
+</html>
